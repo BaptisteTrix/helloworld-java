@@ -34,6 +34,18 @@ jobs:
         with:
           name: helloworld-${{ env.DEPLOY_ENV }}
           path: target/helloworld-1.0-SNAPSHOT.jar
+  
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-24.04
+    needs: [build, test]
+    steps:
+      - name: Download JAR artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: helloworld-${{ env.DEPLOY_ENV }}
+      - name: Deploy
+        run: echo "Déploiement de helloworld vers l'environnement $DEPLOY_ENV"
 
   test:
     name: Unit Tests
