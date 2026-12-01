@@ -2,8 +2,9 @@ name: Build Test Deploy
 
 on:
   workflow_dispatch:
-    push:
-      branches: [main]
+  push:
+    branches: [main]
+
 env:
   DEPLOY_ENV: production
 
@@ -12,7 +13,7 @@ jobs:
     name: Build and Cache Dependencies
     runs-on: ubuntu-24.04
     env:
-      MAVEN_OPTS: "-Dmaven.repo.local=${{github.workspace}}/.m2/repository"
+      MAVEN_OPTS: "-Dmaven.repo.local=${{ github.workspace }}/.m2/repository"
     steps:
       - name: Checkout
         uses: actions/checkout@v6.1.0
@@ -24,9 +25,31 @@ jobs:
       - name: Cache
         uses: actions/cache@v5.1.0
         with:
-          # A list of files, directories, and wildcard patterns to cache and restore
-          path: ${{github.workspace}}/.m2/repository
-          # An explicit key for restoring and saving the cache
-          key: ${{runner.os}}-maven-${{hashFiles('**/pom.xml')}}
+          path: ${{ github.workspace }}/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
       - name: Build with Maven
         run: mvn clean package -DskipTests
+
+  test:
+    name: Unit Tests
+    runs-on: ubuntu-24.04
+    needs: build
+    env:
+      MAVEN_OPTS: "-Dmaven.repo.local=${{ github.workspace }}/.m2/repository"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.1.0
+      - name: Set up JDK
+        uses: actions/setup-java@v6.2.0
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Restore Maven cache
+        uses: actions/cache@v5.1.0
+        with:
+          path: ${{ github.workspace }}/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+      - name: Display DEPLOY_ENV
+        run: echo "Environnement cible : $DEPLOY_ENV"
+      - name: Run unit tests
+        run: mvn test
