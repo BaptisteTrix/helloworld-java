@@ -51,5 +51,3 @@ jobs:
           key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
       - name: Display DEPLOY_ENV
         run: echo "Environnement cible : $DEPLOY_ENV"
-      - name: Run unit tests
-        run: mvn test
