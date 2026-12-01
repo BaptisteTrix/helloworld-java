@@ -50,6 +50,6 @@ jobs:
           path: ${{ github.workspace }}/.m2/repository
           key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
       - name: Display DEPLOY_ENV
-        run: echo "Environnement cible : $DEPLOY_ENV"
+        run: echo "Environnement cible = $DEPLOY_ENV"
       - name: Test unitaire
         run: mvn test
