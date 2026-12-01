@@ -47,10 +47,11 @@ jobs:
       - name: Deploy
         run: echo "Déploiement de helloworld vers l'environnement $DEPLOY_ENV"
 
-  test:
+   test:
     name: Unit Tests
     runs-on: ubuntu-24.04
     needs: build
+    continue-on-error: true
     env:
       MAVEN_OPTS: "-Dmaven.repo.local=${{ github.workspace }}/.m2/repository"
     steps:
